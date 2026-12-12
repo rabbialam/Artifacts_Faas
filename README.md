@@ -7,7 +7,7 @@ faasentinal/
   common.py            data loading, markers, preprocessing, tokenization, 80/10/10 split
   model.py             CE GRU autoencoder with copy decoder, calibration, ONNX runtime export
   train.py             training (one model per function)
-  evaluate.py          scoring with ONNX Runtime (CPU) + mu+3sigma results
+  evaluate.py          scoring with ONNX Runtime (CPU) + summary tables (mu+3sigma and selected k)
   threshold_kfold.py   threshold mu + k*sigma with k selected on one test half, evaluated on the other
   tokenizer/bert.json  BERT WordPiece tokenizer (uncased)
 models/ce_copy/<function>/   pre-trained models: model_ce.onnx + runtime.json (+ training_record.json, epoch_losses.csv)
@@ -49,37 +49,35 @@ Tested with Python 3.13.
 
 ## Evaluation (pre-trained models)
 
+Run from the repository folder; results are written to `../faasentinal_results/` (outside the repository):
+
 ```bash
-python faasentinal/evaluate.py          # -> results/mu3sigma_ce_copy.md, results/scores/ce_copy/<function>.csv
-python faasentinal/threshold_kfold.py   # -> results/threshold_kfold.md
+python faasentinal/evaluate.py --out-dir ../faasentinal_results
 ```
 
-`evaluate.py` scores each session with ONNX Runtime, one session per call as in the deployed detector. It scores
-the validation split, which sets the threshold μ + 3σ, then the test split and all malicious sessions. It reports
-TP, FP, precision, recall, F1 and ROC AUC per function. Runtime is about 30-60 min on a laptop CPU, mostly for
-`product-purchase-get-price`, whose sessions are about 1,900 tokens long. Use `--functions ...` to evaluate a subset.
+`evaluate.py` evaluates all 8 functions with ONNX Runtime on CPU (about 8 min on a laptop). Sessions with the same
+token length are scored together in one batch (no padding), which gives exactly the scores of one-session-per-call
+scoring. For every function it scores the validation split, which sets the threshold μ + 3σ, then the test split and
+all malicious sessions. At the end it prints two tables, also saved in `summary_ce_copy.md`:
 
-`threshold_kfold.py` reports the μ + 3σ default next to a per-function threshold t = μ + kσ:
+1. **μ + 3σ:** AUC, threshold, caught attacks, FP, precision, recall and F1 per function, plus an ALL row.
+2. **Selected k:** the threshold t = μ + kσ with a per-function k, chosen as follows:
+   1. μ and σ come from the benign validation scores, so k = 3 is the default rule.
+   2. The test split is divided in two halves:
+      - benign sessions: random 50/50 (seed 0);
+      - malicious sessions: by `attack_id`, stratified by attack class.
+   3. On one half, k is chosen by the best F1 on the precision-recall curve. The threshold is the middle of the
+      widest best-F1 score interval.
+   4. That k is evaluated on the other half. The halves are then swapped and the counts pooled, so every test
+      session is evaluated once, by a threshold that did not see it.
 
-1. μ and σ come from the benign validation scores, so k = 3 is the default rule.
-2. The test split is divided in two halves:
-   - benign sessions: random 50/50 (seed 0);
-   - malicious sessions: by `attack_id`, stratified by attack class.
-3. On one half, k is chosen by the best F1 on the precision-recall curve. The threshold is the middle of the widest
-   best-F1 score interval.
-4. That k is evaluated on the other half. The halves are then swapped and the counts pooled, so every test session
-   is evaluated once, by a threshold that did not see it.
-
-### Expected results
-
-RESULTS_PLACEHOLDER
+Per-session scores are written to `scores/ce_copy/<function>.csv` in the output folder.
 
 ## Training
 
 ```bash
 python faasentinal/train.py --data-dir <folder with full <function>.txt files> [--functions product-purchase ...]
-python faasentinal/evaluate.py --models retrained          # evaluate the re-trained models (models/retrained/)
-python faasentinal/threshold_kfold.py --scores-dir results/scores/retrained
+python faasentinal/evaluate.py --models retrained --out-dir ../faasentinal_results_retrained   # evaluate models/retrained/
 ```
 
 `train.py` expects the full, unsplit data file of each function and does the 80/10/10 split itself. It uses the
