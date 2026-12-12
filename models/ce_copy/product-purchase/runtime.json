@@ -1,0 +1,9 @@
+{
+  "function": "product-purchase",
+  "max_input": 264,
+  "marker_format": "v1",
+  "normalize_timestamps": false,
+  "preprocess": "none",
+  "score": "calibrated_top3",
+  "threshold": 8.835068343731766
+}

@@ -1,0 +1,9 @@
+{
+  "function": "product-purchase-authorize-cc",
+  "max_input": 142,
+  "marker_format": "v1",
+  "normalize_timestamps": false,
+  "preprocess": "none",
+  "score": "calibrated_top3",
+  "threshold": 4.782908051458028
+}

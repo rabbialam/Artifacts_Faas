@@ -1,0 +1,5 @@
+# evaluation (CPU only, no PyTorch needed). Tested with Python 3.13; older 3.10+ versions should work too.
+numpy==2.3.2
+onnxruntime==1.22.1
+tokenizers==0.22.0
+scikit-learn==1.7.1

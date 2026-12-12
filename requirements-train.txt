@@ -1,0 +1,5 @@
+# training (additionally to requirements.txt); install the PyTorch build matching your CUDA version from pytorch.org
+-r requirements.txt
+torch==2.8.0
+onnx==1.19.0
+matplotlib==3.10.6

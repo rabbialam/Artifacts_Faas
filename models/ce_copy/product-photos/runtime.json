@@ -1,0 +1,9 @@
+{
+  "function": "product-photos",
+  "max_input": 1472,
+  "marker_format": "v1",
+  "normalize_timestamps": true,
+  "preprocess": "v2",
+  "score": "calibrated_top3",
+  "threshold": 3.4483836688217866
+}

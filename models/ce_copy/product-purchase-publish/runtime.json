@@ -1,0 +1,9 @@
+{
+  "function": "product-purchase-publish",
+  "max_input": 103,
+  "marker_format": "v1",
+  "normalize_timestamps": false,
+  "preprocess": "none",
+  "score": "calibrated_top3",
+  "threshold": 4.455126150531045
+}

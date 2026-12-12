@@ -1,0 +1,9 @@
+{
+  "function": "product-purchase-get-price",
+  "max_input": 2041,
+  "marker_format": "v1",
+  "normalize_timestamps": false,
+  "preprocess": "none",
+  "score": "calibrated_top3",
+  "threshold": 9.330515209172777
+}
